@@ -1,0 +1,14 @@
+# Claude Code internal files
+.claude/
+
+# Playwright screenshots
+.playwright-mcp/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~

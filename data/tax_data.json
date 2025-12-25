@@ -1,0 +1,907 @@
+{
+  "metadata": {
+    "title": "US Tax Administration Costs",
+    "lastUpdated": "2025-12-25",
+    "sources": [
+      {"name": "IRS Data Book 2024", "url": "https://www.irs.gov/pub/irs-pdf/p55b.pdf"},
+      {"name": "Tax Foundation", "url": "https://taxfoundation.org/data/all/federal/irs-tax-compliance-costs/"},
+      {"name": "USAFacts", "url": "https://usafacts.org/articles/what-does-it-cost-the-irs-to-collect-taxes/"},
+      {"name": "WA Dept of Revenue", "url": "https://dor.wa.gov/retailers-cost-collecting-and-remitting-sales-tax-study"},
+      {"name": "Tax Policy Center", "url": "https://taxpolicycenter.org/briefing-book/how-do-state-and-local-property-taxes-work"},
+      {"name": "SSA", "url": "https://www.ssa.gov/oact/STATS/admin.html"},
+      {"name": "CA LAO", "url": "https://lao.ca.gov/reports/2012/tax/property-tax-primer-112912.aspx"},
+      {"name": "NTU Foundation", "url": "https://www.ntu.org/foundation/detail/taxpayers-will-spend-71-billion-hours-464-billion-on-tax-compliance-in-2025"}
+    ]
+  },
+  "tiers": {
+    "rich": {
+      "name": "Rich",
+      "income": 100000,
+      "description": "$100k+/year",
+      "avgFilingHours": 24,
+      "avgFilingCost": 800,
+      "usesAccountant": true,
+      "itemizes": true
+    },
+    "workingPoor": {
+      "name": "Working Poor",
+      "income": 24000,
+      "description": "$24k/year",
+      "avgFilingHours": 8,
+      "avgFilingCost": 50,
+      "usesAccountant": false,
+      "itemizes": false
+    },
+    "broke": {
+      "name": "Broke",
+      "income": 0,
+      "description": "$0/year",
+      "avgFilingHours": 0,
+      "avgFilingCost": 0,
+      "usesAccountant": false,
+      "itemizes": false
+    }
+  },
+  "aggregates": {
+    "totalRevenue": 7500000000000,
+    "federalRevenue": 4700000000000,
+    "stateRevenue": 3100000000000,
+    "localRevenue": 886000000000,
+    "totalComplianceCost": 546000000000,
+    "govAdminCost": 45000000000,
+    "totalBurden": 591000000000,
+    "taxJurisdictions": 13000,
+    "hoursCompliance": 7900000000,
+    "taxGap": 696000000000,
+    "irsbudget": 16100000000,
+    "voluntaryComplianceRate": 0.85
+  },
+  "taxes": [
+    {
+      "name": "Federal Income Tax",
+      "level": "federal",
+      "agency": "IRS",
+      "revenue": 2500000000000,
+      "adminCostPct": 0.34,
+      "adminCostDollars": 8500000000,
+      "sourceQuality": "hard",
+      "source": "IRS Data Book 2024",
+      "notes": "$0.34 per $100 collected",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 16, "cost": 600, "compliancePct": 8.0, "annualTaxPaid": 18000 },
+        "workingPoor": { "applies": true, "hours": 5, "cost": 30, "compliancePct": 4.0, "annualTaxPaid": 800 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Corporate Income Tax",
+      "level": "federal",
+      "agency": "IRS",
+      "revenue": 457000000000,
+      "adminCostPct": 0.6,
+      "adminCostDollars": 2742000000,
+      "sourceQuality": "hard",
+      "source": "IRS Data Book 2024",
+      "tierImpact": {
+        "rich": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0, "note": "Business tax, not individual" },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Social Security Tax",
+      "level": "federal",
+      "agency": "SSA/IRS",
+      "revenue": 1300000000000,
+      "adminCostPct": 0.8,
+      "adminCostDollars": 10400000000,
+      "sourceQuality": "hard",
+      "source": "SSA",
+      "notes": "6.2% of wages up to $168,600",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0.1, "annualTaxPaid": 6200, "note": "Auto-withheld" },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0.1, "annualTaxPaid": 1488, "note": "Auto-withheld" },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Medicare Tax",
+      "level": "federal",
+      "agency": "SSA/IRS",
+      "revenue": 400000000000,
+      "adminCostPct": 0.8,
+      "adminCostDollars": 3200000000,
+      "sourceQuality": "hard",
+      "source": "SSA",
+      "notes": "1.45% of all wages",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0.1, "annualTaxPaid": 1450, "note": "Auto-withheld" },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0.1, "annualTaxPaid": 348, "note": "Auto-withheld" },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Self Employment Tax",
+      "level": "federal",
+      "agency": "IRS",
+      "revenue": 80000000000,
+      "adminCostPct": 0.6,
+      "adminCostDollars": 480000000,
+      "sourceQuality": "estimate",
+      "source": "IRS",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 4, "cost": 200, "compliancePct": 12.0, "annualTaxPaid": 14130, "note": "If self-employed" },
+        "workingPoor": { "applies": true, "hours": 2, "cost": 50, "compliancePct": 10.0, "annualTaxPaid": 3391, "note": "If self-employed" },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Estate Tax",
+      "level": "federal",
+      "agency": "IRS",
+      "revenue": 35000000000,
+      "adminCostPct": 7.0,
+      "adminCostDollars": 2450000000,
+      "sourceQuality": "hard",
+      "source": "CBPP Study",
+      "notes": "Only estates over $13.99M",
+      "tierImpact": {
+        "rich": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0, "note": "Threshold $13.99M" },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Gift Tax",
+      "level": "federal",
+      "agency": "IRS",
+      "revenue": 5000000000,
+      "adminCostPct": 5.0,
+      "adminCostDollars": 250000000,
+      "sourceQuality": "estimate",
+      "source": "Similar to estate tax",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 2, "cost": 150, "compliancePct": 15.0, "annualTaxPaid": 0, "note": "Filing may be required >$18k/gift" },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Import Taxes",
+      "level": "federal",
+      "agency": "CBP",
+      "revenue": 93000000000,
+      "adminCostPct": 1.0,
+      "adminCostDollars": 930000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 500, "note": "Embedded in prices" },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 150, "note": "Embedded in prices" },
+        "broke": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 30, "note": "Embedded in prices" }
+      }
+    },
+    {
+      "name": "Passport Fees",
+      "level": "federal",
+      "agency": "State Dept",
+      "revenue": 3500000000,
+      "adminCostPct": 2.5,
+      "adminCostDollars": 87500000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 1, "cost": 0, "compliancePct": 3.0, "annualTaxPaid": 17, "note": "$165/10 years" },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0, "note": "Less likely to travel intl" },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Air Transportation Tax",
+      "level": "federal",
+      "agency": "IRS/FAA",
+      "revenue": 18000000000,
+      "adminCostPct": 0.5,
+      "adminCostDollars": 90000000,
+      "sourceQuality": "estimate",
+      "source": "Tax Policy Center",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 150, "note": "7.5% ticket tax" },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 20, "note": "Occasional flights" },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "IRS Interest & Penalty",
+      "level": "federal",
+      "agency": "IRS",
+      "revenue": 8000000000,
+      "adminCostPct": 1.0,
+      "adminCostDollars": 80000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 2, "cost": 100, "compliancePct": 5.0, "annualTaxPaid": 0, "note": "If late/underpaid" },
+        "workingPoor": { "applies": true, "hours": 1, "cost": 0, "compliancePct": 3.0, "annualTaxPaid": 0, "note": "If late/underpaid" },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Gasoline Tax (Federal)",
+      "level": "federal",
+      "agency": "IRS",
+      "revenue": 41500000000,
+      "adminCostPct": 0.3,
+      "adminCostDollars": 124500000,
+      "sourceQuality": "hard",
+      "source": "Tax Policy Center",
+      "notes": "$0.184/gallon",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 220, "note": "12k miles @ 25mpg" },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 150, "note": "8k miles @ 25mpg" },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0, "note": "No car" }
+      }
+    },
+    {
+      "name": "Cigarette Tax (Federal)",
+      "level": "federal",
+      "agency": "IRS/TTB",
+      "revenue": 12000000000,
+      "adminCostPct": 0.4,
+      "adminCostDollars": 48000000,
+      "sourceQuality": "hard",
+      "source": "Tax Policy Center",
+      "tierImpact": {
+        "rich": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0, "note": "Lower smoking rate" },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 370, "note": "$1.01/pack, pack/day" },
+        "broke": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 185, "note": "Higher smoking rate" }
+      }
+    },
+    {
+      "name": "Alcohol Tax (Federal)",
+      "level": "federal",
+      "agency": "TTB",
+      "revenue": 10000000000,
+      "adminCostPct": 0.5,
+      "adminCostDollars": 50000000,
+      "sourceQuality": "hard",
+      "source": "Tax Policy Center",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 100, "note": "Moderate consumption" },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 80, "note": "Beer/wine" },
+        "broke": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 40, "note": "Lower consumption" }
+      }
+    },
+    {
+      "name": "Unemployment Tax (FUTA)",
+      "level": "federal",
+      "agency": "IRS/DOL",
+      "revenue": 6500000000,
+      "adminCostPct": 1.5,
+      "adminCostDollars": 97500000,
+      "sourceQuality": "estimate",
+      "source": "DOL",
+      "tierImpact": {
+        "rich": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0, "note": "Employer pays" },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0, "note": "Employer pays" },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Health Insurance Tax",
+      "level": "federal",
+      "agency": "IRS",
+      "revenue": 15000000000,
+      "adminCostPct": 1.0,
+      "adminCostDollars": 150000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 1, "cost": 0, "compliancePct": 1.0, "annualTaxPaid": 0, "note": "Employer coverage" },
+        "workingPoor": { "applies": true, "hours": 2, "cost": 0, "compliancePct": 2.0, "annualTaxPaid": 0, "note": "ACA complexity" },
+        "broke": { "applies": true, "hours": 3, "cost": 0, "compliancePct": 3.0, "annualTaxPaid": 0, "note": "Medicaid paperwork" }
+      }
+    },
+    {
+      "name": "State Income Tax",
+      "level": "state",
+      "agency": "State Revenue Dept",
+      "revenue": 530000000000,
+      "adminCostPct": 0.75,
+      "adminCostDollars": 3975000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate based on federal",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 4, "cost": 150, "compliancePct": 6.0, "annualTaxPaid": 5000, "note": "~5% avg rate" },
+        "workingPoor": { "applies": true, "hours": 1, "cost": 10, "compliancePct": 3.0, "annualTaxPaid": 500, "note": "Lower bracket" },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Sales Tax",
+      "level": "state",
+      "agency": "State Revenue Dept",
+      "revenue": 500000000000,
+      "adminCostPct": 1.42,
+      "adminCostDollars": 7100000000,
+      "sourceQuality": "hard",
+      "source": "WA DOR Study",
+      "notes": "Regressive - hits lower income harder as % of income",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 3000, "note": "~6% on taxable purchases" },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 1200, "note": "Higher % of income" },
+        "broke": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 300, "note": "On necessities" }
+      }
+    },
+    {
+      "name": "Gasoline Tax (State)",
+      "level": "state",
+      "agency": "State Revenue Dept",
+      "revenue": 50000000000,
+      "adminCostPct": 0.4,
+      "adminCostDollars": 200000000,
+      "sourceQuality": "hard",
+      "source": "Tax Policy Center",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 350, "note": "~$0.30 avg state tax" },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 240, "note": "Commute to work" },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Cigarette Tax (State)",
+      "level": "state",
+      "agency": "State Revenue Dept",
+      "revenue": 13000000000,
+      "adminCostPct": 0.4,
+      "adminCostDollars": 52000000,
+      "sourceQuality": "hard",
+      "source": "Tax Policy Center",
+      "tierImpact": {
+        "rich": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 730, "note": "$2/pack avg state" },
+        "broke": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 365 }
+      }
+    },
+    {
+      "name": "Liquor Tax",
+      "level": "state",
+      "agency": "State ABC/Revenue",
+      "revenue": 8000000000,
+      "adminCostPct": 0.5,
+      "adminCostDollars": 40000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 150 },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 100 },
+        "broke": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 50 }
+      }
+    },
+    {
+      "name": "Inheritance Tax",
+      "level": "state",
+      "agency": "State Revenue Dept",
+      "revenue": 5100000000,
+      "adminCostPct": 5.0,
+      "adminCostDollars": 255000000,
+      "sourceQuality": "estimate",
+      "source": "Tax Foundation",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 10, "cost": 500, "compliancePct": 15.0, "annualTaxPaid": 0, "note": "Only 6 states + DC" },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Vehicle Registration Tax",
+      "level": "state",
+      "agency": "DMV",
+      "revenue": 45000000000,
+      "adminCostPct": 2.0,
+      "adminCostDollars": 900000000,
+      "sourceQuality": "estimate",
+      "source": "CO DMV $4/transaction",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0.5, "cost": 0, "compliancePct": 2.0, "annualTaxPaid": 200, "note": "Per vehicle" },
+        "workingPoor": { "applies": true, "hours": 0.5, "cost": 0, "compliancePct": 2.0, "annualTaxPaid": 100 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Driver's License Fees",
+      "level": "state",
+      "agency": "DMV",
+      "revenue": 3500000000,
+      "adminCostPct": 3.0,
+      "adminCostDollars": 105000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 1, "cost": 0, "compliancePct": 3.0, "annualTaxPaid": 8, "note": "$40/5yrs" },
+        "workingPoor": { "applies": true, "hours": 1, "cost": 0, "compliancePct": 3.0, "annualTaxPaid": 8 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0, "note": "Often no license" }
+      }
+    },
+    {
+      "name": "Hunting License Fees",
+      "level": "state",
+      "agency": "Fish & Wildlife",
+      "revenue": 900000000,
+      "adminCostPct": 4.0,
+      "adminCostDollars": 36000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0.5, "cost": 0, "compliancePct": 4.0, "annualTaxPaid": 50, "note": "If hunts" },
+        "workingPoor": { "applies": true, "hours": 0.5, "cost": 0, "compliancePct": 4.0, "annualTaxPaid": 30, "note": "Subsistence" },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Fishing License Fees",
+      "level": "state",
+      "agency": "Fish & Wildlife",
+      "revenue": 700000000,
+      "adminCostPct": 4.0,
+      "adminCostDollars": 28000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0.5, "cost": 0, "compliancePct": 4.0, "annualTaxPaid": 35 },
+        "workingPoor": { "applies": true, "hours": 0.5, "cost": 0, "compliancePct": 4.0, "annualTaxPaid": 25 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Hotel Tax",
+      "level": "state",
+      "agency": "State Revenue Dept",
+      "revenue": 25000000000,
+      "adminCostPct": 1.5,
+      "adminCostDollars": 375000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 200, "note": "Travel frequently" },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 30, "note": "Occasional" },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Tanning Tax",
+      "level": "state",
+      "agency": "State Revenue Dept",
+      "revenue": 300000000,
+      "adminCostPct": 3.0,
+      "adminCostDollars": 9000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 20 },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Tire Tax",
+      "level": "state",
+      "agency": "State Revenue Dept",
+      "revenue": 500000000,
+      "adminCostPct": 2.0,
+      "adminCostDollars": 10000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 8 },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 5 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Biodiesel Fuel Tax",
+      "level": "state",
+      "agency": "State Revenue Dept",
+      "revenue": 200000000,
+      "adminCostPct": 1.0,
+      "adminCostDollars": 2000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 10 },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Recreational Vehicle Tax",
+      "level": "state",
+      "agency": "DMV",
+      "revenue": 2000000000,
+      "adminCostPct": 2.5,
+      "adminCostDollars": 50000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0.5, "cost": 0, "compliancePct": 2.5, "annualTaxPaid": 100, "note": "If owns RV/boat" },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Professional License Fees",
+      "level": "state",
+      "agency": "State Licensing Board",
+      "revenue": 5000000000,
+      "adminCostPct": 4.0,
+      "adminCostDollars": 200000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 2, "cost": 50, "compliancePct": 5.0, "annualTaxPaid": 150, "note": "Licensed profession" },
+        "workingPoor": { "applies": true, "hours": 1, "cost": 0, "compliancePct": 4.0, "annualTaxPaid": 50, "note": "Some trades" },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Universal Service Fees",
+      "level": "state",
+      "agency": "PUC",
+      "revenue": 8000000000,
+      "adminCostPct": 1.5,
+      "adminCostDollars": 120000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 60, "note": "Phone bill" },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 40 },
+        "broke": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 20, "note": "Basic phone" }
+      }
+    },
+    {
+      "name": "Unemployment Tax (SUTA)",
+      "level": "state",
+      "agency": "State Labor Dept",
+      "revenue": 35000000000,
+      "adminCostPct": 2.0,
+      "adminCostDollars": 700000000,
+      "sourceQuality": "estimate",
+      "source": "DOL",
+      "tierImpact": {
+        "rich": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0, "note": "Employer pays" },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "License Plate Fees",
+      "level": "state",
+      "agency": "DMV",
+      "revenue": 2500000000,
+      "adminCostPct": 2.5,
+      "adminCostDollars": 62500000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 30 },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 20 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Luxury Tax",
+      "level": "state",
+      "agency": "State Revenue Dept",
+      "revenue": 1000000000,
+      "adminCostPct": 2.0,
+      "adminCostDollars": 20000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 200, "note": "Luxury goods" },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Service Charge Taxes",
+      "level": "state",
+      "agency": "State Revenue Dept",
+      "revenue": 3000000000,
+      "adminCostPct": 1.5,
+      "adminCostDollars": 45000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 50 },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 20 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "State Park Entrance Fees",
+      "level": "state",
+      "agency": "Parks Dept",
+      "revenue": 1500000000,
+      "adminCostPct": 5.0,
+      "adminCostDollars": 75000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 50 },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 20 },
+        "broke": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 5, "note": "Free days" }
+      }
+    },
+    {
+      "name": "Property Tax",
+      "level": "local",
+      "agency": "County Assessor/Collector",
+      "revenue": 609000000000,
+      "adminCostPct": 1.75,
+      "adminCostDollars": 10657500000,
+      "sourceQuality": "hard",
+      "source": "CA LAO Study",
+      "notes": "Major wealth-based tax",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 2, "cost": 50, "compliancePct": 2.5, "annualTaxPaid": 6000, "note": "$500k home @ 1.2%" },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0, "note": "Renter - indirect" },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Local School Tax",
+      "level": "local",
+      "agency": "School District",
+      "revenue": 150000000000,
+      "adminCostPct": 1.5,
+      "adminCostDollars": 2250000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate based on property tax",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 1500, "note": "Part of property tax" },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Garbage Tax",
+      "level": "local",
+      "agency": "City/County",
+      "revenue": 25000000000,
+      "adminCostPct": 3.0,
+      "adminCostDollars": 750000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 300 },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 200, "note": "In rent" },
+        "broke": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 100, "note": "Shared housing" }
+      }
+    },
+    {
+      "name": "Sewer & Water Tax",
+      "level": "local",
+      "agency": "Utility District",
+      "revenue": 60000000000,
+      "adminCostPct": 2.5,
+      "adminCostDollars": 1500000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 600 },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 400 },
+        "broke": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 200, "note": "In rent" }
+      }
+    },
+    {
+      "name": "Dog License Tax",
+      "level": "local",
+      "agency": "City/County",
+      "revenue": 150000000,
+      "adminCostPct": 8.0,
+      "adminCostDollars": 12000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate - manual processing",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0.5, "cost": 0, "compliancePct": 8.0, "annualTaxPaid": 25, "note": "If has dog" },
+        "workingPoor": { "applies": true, "hours": 0.5, "cost": 0, "compliancePct": 8.0, "annualTaxPaid": 15 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Marriage License Fees",
+      "level": "local",
+      "agency": "County Clerk",
+      "revenue": 250000000,
+      "adminCostPct": 5.0,
+      "adminCostDollars": 12500000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 1, "cost": 0, "compliancePct": 5.0, "annualTaxPaid": 5, "note": "One-time" },
+        "workingPoor": { "applies": true, "hours": 1, "cost": 0, "compliancePct": 5.0, "annualTaxPaid": 5 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Parking Meter Fees",
+      "level": "local",
+      "agency": "City",
+      "revenue": 3000000000,
+      "adminCostPct": 4.0,
+      "adminCostDollars": 120000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 100 },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 50 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Court Fees",
+      "level": "local",
+      "agency": "Court System",
+      "revenue": 15000000000,
+      "adminCostPct": 3.5,
+      "adminCostDollars": 525000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 2, "cost": 0, "compliancePct": 4.0, "annualTaxPaid": 50, "note": "Civil matters" },
+        "workingPoor": { "applies": true, "hours": 4, "cost": 0, "compliancePct": 5.0, "annualTaxPaid": 100, "note": "Traffic, etc." },
+        "broke": { "applies": true, "hours": 8, "cost": 0, "compliancePct": 10.0, "annualTaxPaid": 200, "note": "Higher court exposure" }
+      }
+    },
+    {
+      "name": "Business Permit Fees",
+      "level": "local",
+      "agency": "City/County",
+      "revenue": 8000000000,
+      "adminCostPct": 4.0,
+      "adminCostDollars": 320000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 2, "cost": 50, "compliancePct": 5.0, "annualTaxPaid": 200, "note": "If business owner" },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Inspection Fees",
+      "level": "local",
+      "agency": "City/County",
+      "revenue": 5000000000,
+      "adminCostPct": 5.0,
+      "adminCostDollars": 250000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 2, "cost": 0, "compliancePct": 5.0, "annualTaxPaid": 100, "note": "Home improvements" },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Library Card Fees",
+      "level": "local",
+      "agency": "Library District",
+      "revenue": 100000000,
+      "adminCostPct": 10.0,
+      "adminCostDollars": 10000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate - very small scale",
+      "tierImpact": {
+        "rich": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0, "note": "Use other resources" },
+        "workingPoor": { "applies": true, "hours": 0.5, "cost": 0, "compliancePct": 10.0, "annualTaxPaid": 5 },
+        "broke": { "applies": true, "hours": 0.5, "cost": 0, "compliancePct": 10.0, "annualTaxPaid": 0, "note": "Free cards" }
+      }
+    },
+    {
+      "name": "Sports Stadium Tax",
+      "level": "local",
+      "agency": "City/County",
+      "revenue": 5000000000,
+      "adminCostPct": 2.0,
+      "adminCostDollars": 100000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 50, "note": "Ticket surcharges" },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 10 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "911 Service Tax",
+      "level": "local",
+      "agency": "City/County",
+      "revenue": 3000000000,
+      "adminCostPct": 1.5,
+      "adminCostDollars": 45000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 24, "note": "$2/mo phone" },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 24 },
+        "broke": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 12 }
+      }
+    },
+    {
+      "name": "Insect Control Tax",
+      "level": "local",
+      "agency": "Special District",
+      "revenue": 500000000,
+      "adminCostPct": 5.0,
+      "adminCostDollars": 25000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 30, "note": "Property tax add-on" },
+        "workingPoor": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Highway Toll Fees",
+      "level": "local",
+      "agency": "Toll Authority",
+      "revenue": 18000000000,
+      "adminCostPct": 3.0,
+      "adminCostDollars": 540000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 300, "note": "Commute/travel" },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 150 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Gun Ownership Fees",
+      "level": "local",
+      "agency": "City/County/State",
+      "revenue": 500000000,
+      "adminCostPct": 5.0,
+      "adminCostDollars": 25000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 1, "cost": 0, "compliancePct": 5.0, "annualTaxPaid": 50, "note": "If owns guns" },
+        "workingPoor": { "applies": true, "hours": 1, "cost": 0, "compliancePct": 5.0, "annualTaxPaid": 25 },
+        "broke": { "applies": false, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 0 }
+      }
+    },
+    {
+      "name": "Waste Management Tax",
+      "level": "local",
+      "agency": "City/County",
+      "revenue": 15000000000,
+      "adminCostPct": 2.5,
+      "adminCostDollars": 375000000,
+      "sourceQuality": "estimate",
+      "source": "Estimate",
+      "tierImpact": {
+        "rich": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 150 },
+        "workingPoor": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 100 },
+        "broke": { "applies": true, "hours": 0, "cost": 0, "compliancePct": 0, "annualTaxPaid": 50 }
+      }
+    }
+  ],
+  "complexityStats": {
+    "salesTaxJurisdictions": 13000,
+    "wordsInTaxCode": 10000000,
+    "texasJurisdictions": 1600,
+    "statesWithSalesTax": 45,
+    "statesWithIncomeTax": 43,
+    "avgFilingTimeHours": 13,
+    "avgFilingCostDollars": 290,
+    "form1120HoursLargeCorp": 690,
+    "totalTaxTypesListed": 57,
+    "federalTaxCount": 16,
+    "stateTaxCount": 23,
+    "localTaxCount": 18
+  }
+}

@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The True Cost of Tax Collection in America</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+        }
+        h1 { font-size: 2.5rem; color: #fff; margin-bottom: 10px; }
+        .subtitle { font-size: 1.2rem; color: #888; margin-bottom: 20px; }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+        }
+        .control-group { display: flex; align-items: center; gap: 10px; }
+        .control-label { color: #888; font-size: 0.9rem; }
+        .tier-btn, .toggle-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 6px;
+            cursor: pointer;
+            color: #ccc;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .tier-btn:hover, .toggle-btn:hover { background: rgba(255,255,255,0.15); }
+        .tier-btn.active { background: #667eea; border-color: #667eea; color: #fff; }
+        .tier-btn.rich.active { background: #2ecc71; border-color: #2ecc71; }
+        .tier-btn.working.active { background: #f39c12; border-color: #f39c12; }
+        .tier-btn.broke.active { background: #e74c3c; border-color: #e74c3c; }
+        .toggle-btn.active { background: #9b59b6; border-color: #9b59b6; color: #fff; }
+
+        .nav-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .nav-tab {
+            padding: 15px 30px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            color: #ccc;
+        }
+        .nav-tab:hover { background: rgba(255,255,255,0.15); }
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+            color: #fff;
+            font-weight: 600;
+        }
+        .view-container { display: none; animation: fadeIn 0.5s ease; }
+        .view-container.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Tier Summary Card */
+        .tier-summary {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .tier-stat { text-align: center; }
+        .tier-stat .label { color: #888; font-size: 0.8rem; text-transform: uppercase; }
+        .tier-stat .value { font-size: 1.8rem; font-weight: 700; color: #fff; margin-top: 5px; }
+        .tier-stat .sub { color: #666; font-size: 0.75rem; margin-top: 3px; }
+
+        .big-number {
+            font-size: 4rem;
+            font-weight: 800;
+            text-align: center;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+        .big-number-label { text-align: center; font-size: 1.3rem; color: #888; margin-bottom: 30px; }
+
+        .stat-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .stat-card h3 { color: #667eea; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 8px; }
+        .stat-card .value { font-size: 2rem; font-weight: 700; color: #fff; }
+        .stat-card .detail { color: #888; font-size: 0.85rem; margin-top: 8px; }
+
+        .chart-container {
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+        .chart-title { font-size: 1.2rem; color: #fff; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .chart-subtitle { color: #888; font-size: 0.9rem; margin-bottom: 20px; }
+
+        /* Efficiency bars */
+        .efficiency-bar {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 8px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 6px;
+        }
+        .efficiency-bar:hover { background: rgba(255,255,255,0.05); }
+        .efficiency-bar.not-applicable { opacity: 0.3; }
+        .efficiency-label { width: 180px; font-size: 0.85rem; color: #ccc; flex-shrink: 0; }
+        .efficiency-bar-container {
+            flex: 1;
+            height: 28px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0 12px;
+            position: relative;
+        }
+        .efficiency-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.8s ease-out;
+            position: relative;
+        }
+        .efficiency-bar-fill.gov { opacity: 0.6; }
+        .efficiency-bar-fill.compliance {
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0.8;
+        }
+        .efficiency-value { width: 100px; text-align: right; font-weight: 600; color: #fff; font-size: 0.9rem; }
+        .efficiency-value .breakdown { font-size: 0.7rem; color: #888; display: block; }
+
+        .level-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            margin-left: 8px;
+        }
+        .level-federal { background: #667eea; color: #fff; }
+        .level-state { background: #f5576c; color: #fff; }
+        .level-local { background: #feca57; color: #333; }
+
+        .applies-badge {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 5px;
+        }
+        .applies-yes { background: rgba(46,204,113,0.3); color: #2ecc71; }
+        .applies-no { background: rgba(231,76,60,0.3); color: #e74c3c; }
+
+        /* Complexity view */
+        .tax-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 8px;
+            margin: 20px 0;
+        }
+        .tax-tile {
+            padding: 12px 8px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.75rem;
+            cursor: default;
+            position: relative;
+        }
+        .tax-tile.federal { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; }
+        .tax-tile.state { background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%); color: #fff; }
+        .tax-tile.local { background: linear-gradient(135deg, #feca57 0%, #ff6b6b 100%); color: #333; }
+        .tax-tile.not-applicable { opacity: 0.25; }
+        .tax-tile .applies-indicator {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .tax-tile .applies-indicator.yes { background: #2ecc71; }
+        .tax-tile .applies-indicator.no { background: #e74c3c; }
+
+        .counter-display { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin: 30px 0; }
+        .counter-item { text-align: center; }
+        .counter-value { font-size: 3rem; font-weight: 800; color: #667eea; }
+        .counter-label { font-size: 0.9rem; color: #888; margin-top: 5px; }
+
+        .stacked-bar { display: flex; height: 50px; border-radius: 8px; overflow: hidden; margin: 15px 0; }
+        .stacked-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .legend { display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; margin: 15px 0; }
+        .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+        .legend-color { width: 16px; height: 16px; border-radius: 4px; }
+
+        footer {
+            margin-top: 50px;
+            padding: 30px 20px;
+            background: rgba(0,0,0,0.3);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        footer h3 { color: #fff; margin-bottom: 15px; }
+        footer ul { list-style: none; columns: 2; gap: 15px; }
+        footer li { margin-bottom: 8px; }
+        footer a { color: #667eea; text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+        .disclaimer {
+            margin-top: 20px;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .tooltip {
+            position: fixed;
+            background: rgba(0,0,0,0.95);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            pointer-events: none;
+            z-index: 1000;
+            max-width: 320px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            display: none;
+        }
+        .tooltip strong { color: #667eea; }
+        .tooltip .tip-row { margin: 4px 0; }
+        .tooltip .tip-label { color: #888; }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.6rem; }
+            .big-number { font-size: 2.5rem; }
+            .stat-card .value { font-size: 1.5rem; }
+            .efficiency-label { width: 100px; font-size: 0.75rem; }
+            .counter-value { font-size: 2rem; }
+            footer ul { columns: 1; }
+            .controls { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>The True Cost of Tax Collection in America</h1>
+            <p class="subtitle">How much does it cost to collect $7.5 trillion in taxes?</p>
+
+            <div class="controls">
+                <div class="control-group">
+                    <span class="control-label">Taxpayer Profile:</span>
+                    <button class="tier-btn rich active" data-tier="rich">Rich ($100k+)</button>
+                    <button class="tier-btn working" data-tier="workingPoor">Working Poor ($24k)</button>
+                    <button class="tier-btn broke" data-tier="broke">Broke ($0)</button>
+                </div>
+                <div class="control-group">
+                    <span class="control-label">Show Cost:</span>
+                    <button class="toggle-btn" data-mode="gov">Gov Only</button>
+                    <button class="toggle-btn active" data-mode="total">Total (Gov + Compliance)</button>
+                </div>
+            </div>
+
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-view="burden">Total Burden</button>
+                <button class="nav-tab" data-view="efficiency">Efficiency Comparison</button>
+                <button class="nav-tab" data-view="complexity">System Complexity</button>
+            </div>
+        </header>
+
+        <!-- View 1: Total Burden -->
+        <div id="view-burden" class="view-container active">
+            <div class="tier-summary" id="tierSummary"></div>
+
+            <div class="big-number" id="totalBurden">$0</div>
+            <p class="big-number-label">Total Annual Cost to Collect Taxes (System-wide)</p>
+
+            <div class="stat-cards">
+                <div class="stat-card">
+                    <h3>Taxpayer Compliance Cost</h3>
+                    <div class="value" id="complianceCost">$0</div>
+                    <p class="detail">Time + professional fees + software</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Government Admin Cost</h3>
+                    <div class="value" id="adminCost">$0</div>
+                    <p class="detail">IRS + State + Local agencies</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Tax Gap (Uncollected)</h3>
+                    <div class="value" id="taxGap">$0</div>
+                    <p class="detail">Revenue lost to non-compliance</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Hours Spent on Taxes</h3>
+                    <div class="value" id="hoursSpent">0</div>
+                    <p class="detail">Equivalent to 3.8 million full-time jobs</p>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2 class="chart-title">Cost Breakdown: Who Bears the Burden?</h2>
+                <div class="stacked-bar" id="burdenBar"></div>
+                <div class="legend" id="burdenLegend"></div>
+            </div>
+
+            <div class="chart-container">
+                <h2 class="chart-title">Administration Cost by Government Level</h2>
+                <p style="text-align: center; color: #888; font-size: 0.85rem; margin-bottom: 15px;">Total annual government spending to administer tax collection (in billions)</p>
+                <div class="stacked-bar" id="levelBar"></div>
+                <div class="legend" id="levelLegend"></div>
+            </div>
+        </div>
+
+        <!-- View 2: Efficiency -->
+        <div id="view-efficiency" class="view-container">
+            <h2 style="text-align: center; margin-bottom: 10px;">Cost to Collect $100 in Tax Revenue</h2>
+            <p class="chart-subtitle" style="text-align: center;" id="efficiencySubtitle">
+                Showing: <strong>Total Cost</strong> (Government Admin + Taxpayer Compliance) for <strong>Rich ($100k+)</strong>
+            </p>
+
+            <div class="chart-container">
+                <div id="efficiencyChart"></div>
+            </div>
+
+            <div class="stat-cards" id="efficiencyStats"></div>
+        </div>
+
+        <!-- View 3: Complexity -->
+        <div id="view-complexity" class="view-container">
+            <div class="counter-display">
+                <div class="counter-item">
+                    <div class="counter-value" id="taxCount">0</div>
+                    <div class="counter-label">Different Taxes & Fees</div>
+                </div>
+                <div class="counter-item">
+                    <div class="counter-value" id="taxesApply">0</div>
+                    <div class="counter-label" id="taxesApplyLabel">Apply to You</div>
+                </div>
+                <div class="counter-item">
+                    <div class="counter-value" id="jurisdictionCount">0</div>
+                    <div class="counter-label">Tax Jurisdictions</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2 class="chart-title">All Taxes (Highlighted = Applies to Selected Profile)</h2>
+                <div class="legend" style="margin-bottom: 15px;">
+                    <div class="legend-item"><div class="legend-color" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div><span>Federal</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);"></div><span>State</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: linear-gradient(135deg, #feca57 0%, #ff6b6b 100%);"></div><span>Local</span></div>
+                </div>
+                <div class="tax-grid" id="taxGrid"></div>
+            </div>
+
+            <div class="stat-cards">
+                <div class="stat-card">
+                    <h3>Your Annual Tax Hours</h3>
+                    <div class="value" id="yourHours">0</div>
+                    <p class="detail">Time spent on tax compliance</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Your Compliance Cost</h3>
+                    <div class="value" id="yourCost">$0</div>
+                    <p class="detail">Filing fees, software, accountants</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Your Total Taxes Paid</h3>
+                    <div class="value" id="yourTaxesPaid">$0</div>
+                    <p class="detail">All taxes combined</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <h3>Data Sources</h3>
+            <ul id="sourcesList"></ul>
+            <div class="disclaimer">
+                <strong>Note:</strong> Administrative costs labeled "Gov Only" are government operating costs. "Total" includes estimated taxpayer compliance burden (time, fees, software).
+                Tier-specific impacts are estimates based on income patterns, homeownership rates, and consumption data.
+                Items marked with hard data quality use official government sources; others are reasonable estimates.
+            </div>
+        </footer>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        let taxData = null;
+        let currentTier = 'rich';
+        let showTotalCost = true;
+
+        fetch('data/tax_data.json')
+            .then(r => r.json())
+            .then(data => { taxData = data; init(); })
+            .catch(e => { document.body.innerHTML = '<div style="padding:50px;text-align:center;color:#f00;">Error loading data</div>'; });
+
+        function init() {
+            // Tier buttons
+            document.querySelectorAll('.tier-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tier-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentTier = btn.dataset.tier;
+                    updateAllViews();
+                });
+            });
+
+            // Cost toggle
+            document.querySelectorAll('.toggle-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    showTotalCost = btn.dataset.mode === 'total';
+                    updateAllViews();
+                });
+            });
+
+            // Tab navigation
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
+                    tab.classList.add('active');
+                    document.getElementById('view-' + tab.dataset.view).classList.add('active');
+                });
+            });
+
+            updateAllViews();
+            initSources();
+        }
+
+        function updateAllViews() {
+            updateTierSummary();
+            updateBurdenView();
+            updateEfficiencyView();
+            updateComplexityView();
+        }
+
+        function formatCurrency(num) {
+            if (num >= 1e12) return '$' + (num / 1e12).toFixed(1) + 'T';
+            if (num >= 1e9) return '$' + (num / 1e9).toFixed(0) + 'B';
+            if (num >= 1e6) return '$' + (num / 1e6).toFixed(0) + 'M';
+            if (num >= 1e3) return '$' + (num / 1e3).toFixed(1) + 'K';
+            return '$' + num.toLocaleString();
+        }
+
+        function getTierData() {
+            const tier = taxData.tiers[currentTier];
+            let totalTaxPaid = 0, totalHours = 0, totalCost = 0, taxesApply = 0;
+
+            taxData.taxes.forEach(tax => {
+                const impact = tax.tierImpact[currentTier];
+                if (impact.applies) {
+                    taxesApply++;
+                    totalTaxPaid += impact.annualTaxPaid || 0;
+                    totalHours += impact.hours || 0;
+                    totalCost += impact.cost || 0;
+                }
+            });
+
+            return { ...tier, totalTaxPaid, totalHours, totalCost, taxesApply };
+        }
+
+        function updateTierSummary() {
+            const data = getTierData();
+            const tierNames = { rich: 'Rich', workingPoor: 'Working Poor', broke: 'Broke' };
+
+            document.getElementById('tierSummary').innerHTML = `
+                <div class="tier-stat">
+                    <div class="label">Profile</div>
+                    <div class="value">${tierNames[currentTier]}</div>
+                    <div class="sub">${data.description}</div>
+                </div>
+                <div class="tier-stat">
+                    <div class="label">Taxes That Apply</div>
+                    <div class="value">${data.taxesApply} / ${taxData.taxes.length}</div>
+                    <div class="sub">of all taxes/fees</div>
+                </div>
+                <div class="tier-stat">
+                    <div class="label">Your Hours/Year</div>
+                    <div class="value">${data.totalHours.toFixed(1)}</div>
+                    <div class="sub">on tax compliance</div>
+                </div>
+                <div class="tier-stat">
+                    <div class="label">Your Compliance Cost</div>
+                    <div class="value">${formatCurrency(data.totalCost)}</div>
+                    <div class="sub">fees + software</div>
+                </div>
+                <div class="tier-stat">
+                    <div class="label">Total Taxes Paid</div>
+                    <div class="value">${formatCurrency(data.totalTaxPaid)}</div>
+                    <div class="sub">all taxes combined</div>
+                </div>
+            `;
+        }
+
+        function updateBurdenView() {
+            const agg = taxData.aggregates;
+
+            document.getElementById('totalBurden').textContent = formatCurrency(agg.totalBurden);
+            document.getElementById('complianceCost').textContent = formatCurrency(agg.totalComplianceCost);
+            document.getElementById('adminCost').textContent = formatCurrency(agg.govAdminCost);
+            document.getElementById('taxGap').textContent = formatCurrency(agg.taxGap);
+            document.getElementById('hoursSpent').textContent = (agg.hoursCompliance / 1e9).toFixed(1) + 'B hrs';
+
+            const compliancePct = (agg.totalComplianceCost / agg.totalBurden * 100).toFixed(1);
+            const adminPct = (agg.govAdminCost / agg.totalBurden * 100).toFixed(1);
+
+            document.getElementById('burdenBar').innerHTML = `
+                <div class="stacked-segment" style="flex: ${compliancePct}; background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);">${compliancePct}%</div>
+                <div class="stacked-segment" style="flex: ${adminPct}; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">${adminPct}%</div>
+            `;
+            document.getElementById('burdenLegend').innerHTML = `
+                <div class="legend-item"><div class="legend-color" style="background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);"></div><span>Private Compliance (${formatCurrency(agg.totalComplianceCost)})</span></div>
+                <div class="legend-item"><div class="legend-color" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div><span>Gov Admin (${formatCurrency(agg.govAdminCost)})</span></div>
+            `;
+
+            const byLevel = { federal: 0, state: 0, local: 0 };
+            taxData.taxes.forEach(t => { byLevel[t.level] += t.adminCostDollars; });
+            const total = byLevel.federal + byLevel.state + byLevel.local;
+
+            document.getElementById('levelBar').innerHTML = `
+                <div class="stacked-segment" style="flex: ${byLevel.federal/total*100}; background: #667eea;">${(byLevel.federal/total*100).toFixed(1)}%</div>
+                <div class="stacked-segment" style="flex: ${byLevel.state/total*100}; background: #f5576c;">${(byLevel.state/total*100).toFixed(1)}%</div>
+                <div class="stacked-segment" style="flex: ${byLevel.local/total*100}; background: #feca57; color: #333;">${(byLevel.local/total*100).toFixed(1)}%</div>
+            `;
+            document.getElementById('levelLegend').innerHTML = `
+                <div class="legend-item"><div class="legend-color" style="background: #667eea;"></div><span>Federal (${formatCurrency(byLevel.federal)})</span></div>
+                <div class="legend-item"><div class="legend-color" style="background: #f5576c;"></div><span>State (${formatCurrency(byLevel.state)})</span></div>
+                <div class="legend-item"><div class="legend-color" style="background: #feca57;"></div><span>Local (${formatCurrency(byLevel.local)})</span></div>
+            `;
+        }
+
+        function updateEfficiencyView() {
+            const tierNames = { rich: 'Rich ($100k+)', workingPoor: 'Working Poor ($24k)', broke: 'Broke ($0)' };
+            const costLabel = showTotalCost ? 'Total Cost (Gov + Compliance)' : 'Government Cost Only';
+
+            document.getElementById('efficiencySubtitle').innerHTML =
+                `Showing: <strong>${costLabel}</strong> for <strong>${tierNames[currentTier]}</strong>`;
+
+            const container = document.getElementById('efficiencyChart');
+
+            // Calculate total cost for each tax
+            const taxesWithCost = taxData.taxes.map(tax => {
+                const impact = tax.tierImpact[currentTier];
+                let totalCostPct = tax.adminCostPct;
+
+                if (showTotalCost && impact.applies && impact.compliancePct) {
+                    totalCostPct = tax.adminCostPct + impact.compliancePct;
+                }
+
+                return {
+                    ...tax,
+                    totalCostPct,
+                    applies: impact.applies,
+                    compliancePct: impact.compliancePct || 0,
+                    note: impact.note
+                };
+            }).filter(t => t.totalCostPct > 0).sort((a, b) => a.totalCostPct - b.totalCostPct);
+
+            const maxPct = Math.max(...taxesWithCost.map(t => t.totalCostPct));
+
+            container.innerHTML = taxesWithCost.map(tax => {
+                const barWidth = (tax.totalCostPct / maxPct * 100);
+                const govWidth = (tax.adminCostPct / maxPct * 100);
+                const color = getEfficiencyColor(tax.totalCostPct);
+                const govColor = getEfficiencyColor(tax.adminCostPct);
+
+                return `
+                    <div class="efficiency-bar ${!tax.applies ? 'not-applicable' : ''}" data-tax="${tax.name}">
+                        <div class="efficiency-label">
+                            ${tax.name}
+                            <span class="level-badge level-${tax.level}">${tax.level}</span>
+                            ${tax.applies ? '<span class="applies-badge applies-yes">Applies</span>' : '<span class="applies-badge applies-no">N/A</span>'}
+                        </div>
+                        <div class="efficiency-bar-container">
+                            ${showTotalCost ? `<div class="efficiency-bar-fill" style="width: ${barWidth}%; background: ${color};"></div>` : ''}
+                            <div class="efficiency-bar-fill gov" style="width: ${govWidth}%; background: ${govColor};"></div>
+                        </div>
+                        <div class="efficiency-value">
+                            $${tax.totalCostPct.toFixed(2)}
+                            ${showTotalCost && tax.compliancePct > 0 ? `<span class="breakdown">Gov: $${tax.adminCostPct.toFixed(2)} + You: $${tax.compliancePct.toFixed(2)}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Add tooltips
+            container.querySelectorAll('.efficiency-bar').forEach(bar => {
+                bar.addEventListener('mouseenter', (e) => {
+                    const tax = taxData.taxes.find(t => t.name === bar.dataset.tax);
+                    const impact = tax.tierImpact[currentTier];
+                    const tooltip = document.getElementById('tooltip');
+                    tooltip.innerHTML = `
+                        <strong>${tax.name}</strong><br>
+                        <div class="tip-row"><span class="tip-label">Gov Admin Cost:</span> $${tax.adminCostPct.toFixed(2)} per $100</div>
+                        <div class="tip-row"><span class="tip-label">Your Compliance:</span> ${impact.applies ? '$' + (impact.compliancePct || 0).toFixed(2) + ' per $100' : 'N/A'}</div>
+                        <div class="tip-row"><span class="tip-label">Applies to you:</span> ${impact.applies ? 'Yes' : 'No'}</div>
+                        ${impact.note ? `<div class="tip-row"><span class="tip-label">Note:</span> ${impact.note}</div>` : ''}
+                        <div class="tip-row"><span class="tip-label">Your Annual Tax:</span> ${formatCurrency(impact.annualTaxPaid || 0)}</div>
+                        <div class="tip-row"><span class="tip-label">Your Hours:</span> ${impact.hours || 0}</div>
+                        <hr style="border-color: #444; margin: 8px 0;">
+                        <div class="tip-row"><span class="tip-label">Data Source:</span> ${tax.source || 'Estimate'}</div>
+                        <div class="tip-row"><span class="tip-label">Data Quality:</span> ${tax.sourceQuality === 'hard' ? '✓ Official Data' : '~ Estimate'}</div>
+                    `;
+                    tooltip.style.display = 'block';
+                    tooltip.style.left = Math.min(e.pageX + 15, window.innerWidth - 340) + 'px';
+                    tooltip.style.top = e.pageY + 15 + 'px';
+                });
+                bar.addEventListener('mouseleave', () => {
+                    document.getElementById('tooltip').style.display = 'none';
+                });
+            });
+
+            // Summary stats
+            const applicable = taxesWithCost.filter(t => t.applies);
+            const mostEfficient = applicable.length > 0 ? applicable[0] : taxesWithCost[0];
+            const leastEfficient = applicable.length > 0 ? applicable[applicable.length - 1] : taxesWithCost[taxesWithCost.length - 1];
+
+            document.getElementById('efficiencyStats').innerHTML = `
+                <div class="stat-card">
+                    <h3>Most Efficient (for you)</h3>
+                    <div class="value" style="color: #2ecc71;">$${mostEfficient.totalCostPct.toFixed(2)}</div>
+                    <p class="detail">${mostEfficient.name}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Least Efficient (for you)</h3>
+                    <div class="value" style="color: #e74c3c;">$${leastEfficient.totalCostPct.toFixed(2)}</div>
+                    <p class="detail">${leastEfficient.name}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Taxes Applying to You</h3>
+                    <div class="value" style="color: #667eea;">${applicable.length}</div>
+                    <p class="detail">of ${taxesWithCost.length} total</p>
+                </div>
+            `;
+        }
+
+        function getEfficiencyColor(pct) {
+            if (pct < 1) return '#2ecc71';
+            if (pct < 2) return '#3498db';
+            if (pct < 4) return '#f39c12';
+            if (pct < 8) return '#e67e22';
+            return '#e74c3c';
+        }
+
+        function updateComplexityView() {
+            const tierData = getTierData();
+            const stats = taxData.complexityStats;
+
+            document.getElementById('taxCount').textContent = taxData.taxes.length;
+            document.getElementById('taxesApply').textContent = tierData.taxesApply;
+            document.getElementById('taxesApplyLabel').textContent = `Apply to ${taxData.tiers[currentTier].name}`;
+            document.getElementById('jurisdictionCount').textContent = stats.salesTaxJurisdictions.toLocaleString();
+
+            document.getElementById('yourHours').textContent = tierData.totalHours.toFixed(1);
+            document.getElementById('yourCost').textContent = formatCurrency(tierData.totalCost);
+            document.getElementById('yourTaxesPaid').textContent = formatCurrency(tierData.totalTaxPaid);
+
+            const grid = document.getElementById('taxGrid');
+            grid.innerHTML = taxData.taxes.map(tax => {
+                const impact = tax.tierImpact[currentTier];
+                return `
+                    <div class="tax-tile ${tax.level} ${!impact.applies ? 'not-applicable' : ''}" data-tax="${tax.name}">
+                        <span class="applies-indicator ${impact.applies ? 'yes' : 'no'}"></span>
+                        ${tax.name}
+                    </div>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.tax-tile').forEach(tile => {
+                tile.addEventListener('mouseenter', (e) => {
+                    const tax = taxData.taxes.find(t => t.name === tile.dataset.tax);
+                    const impact = tax.tierImpact[currentTier];
+                    const tooltip = document.getElementById('tooltip');
+                    tooltip.innerHTML = `
+                        <strong>${tax.name}</strong><br>
+                        <div class="tip-row"><span class="tip-label">Level:</span> ${tax.level}</div>
+                        <div class="tip-row"><span class="tip-label">Agency:</span> ${tax.agency}</div>
+                        <div class="tip-row"><span class="tip-label">Applies:</span> ${impact.applies ? 'Yes' : 'No'}</div>
+                        ${impact.applies ? `
+                            <div class="tip-row"><span class="tip-label">You Pay:</span> ${formatCurrency(impact.annualTaxPaid || 0)}/yr</div>
+                            <div class="tip-row"><span class="tip-label">Your Hours:</span> ${impact.hours || 0}</div>
+                            <div class="tip-row"><span class="tip-label">Your Cost:</span> ${formatCurrency(impact.cost || 0)}</div>
+                        ` : ''}
+                        ${impact.note ? `<div class="tip-row"><span class="tip-label">Note:</span> ${impact.note}</div>` : ''}
+                        <hr style="border-color: #444; margin: 8px 0;">
+                        <div class="tip-row"><span class="tip-label">Data Source:</span> ${tax.source || 'Estimate'}</div>
+                        <div class="tip-row"><span class="tip-label">Data Quality:</span> ${tax.sourceQuality === 'hard' ? '✓ Official Data' : '~ Estimate'}</div>
+                    `;
+                    tooltip.style.display = 'block';
+                    tooltip.style.left = Math.min(e.pageX + 15, window.innerWidth - 340) + 'px';
+                    tooltip.style.top = e.pageY + 15 + 'px';
+                });
+                tile.addEventListener('mouseleave', () => {
+                    document.getElementById('tooltip').style.display = 'none';
+                });
+            });
+        }
+
+        function initSources() {
+            document.getElementById('sourcesList').innerHTML = taxData.metadata.sources.map(s =>
+                `<li><a href="${s.url}" target="_blank">${s.name}</a></li>`
+            ).join('');
+        }
+    </script>
+</body>
+</html>
